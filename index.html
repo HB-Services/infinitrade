@@ -111,7 +111,66 @@ function applyLev(){var v=parseInt(document.getElementById('levInput').value||10
 function renderWallet(){var total=walletTotal();var h='';h+='<div class="card"><div style="display:flex;justify-content:space-between"><span class="muted">Wallet - '+tr('total')+'</span></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="backBtn" onclick="goBack()">Retour</button></div><div style="display:flex;justify-content:space-between;margin-top:6px"><b>'+tr('total')+'</b><span class="pill green">● '+tr('live')+'</span></div><div style="font-size:28px;font-weight:900;margin:3px 0">$'+fmt2(total)+'</div><div class="muted">'+tr('spot')+' $'+fmt2(STATE.usdt)+' - '+tr('funding')+' $'+fmt2(STATE.funding)+' - '+tr('futuresBal')+' $'+fmt2(STATE.futuresBal)+'</div><div class="btnRow"><button class="btn gold btnThin" onclick="openDeposit()">Depot</button><button class="btn dark btnThin" onclick="openWithdraw()">Retrait</button><button class="btn dark btnThin" onclick="go(\'trade\')">'+tr('trade')+'</button></div><div class="btnRow"><button class="btn dark btnThin" onclick="openTransfer()">'+tr('transfer')+'</button><button class="btn dark btnThin" onclick="openSwap()">'+tr('convert')+'</button></div><div class="btnRow"><label class="btn gold btnThin" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Scanner QR - Adresse<input type="file" accept="image/*" style="display:none" onchange="scanQRImage(this)"></label><button class="btn dark btnThin" onclick="openWithdraw()">Coller Adresse - Retrait</button></div><div id="qrScanResult" class="muted" style="margin-bottom:8px"></div></div>';h+='<div class="card"><b>'+tr('bonus')+'</b><div style="background:#111315;border-radius:20px;height:8px;margin-top:6px;overflow:hidden"><div style="width:'+Math.min(100,STATE.usdt/40*100)+'%;height:100%;background:#C8AA6E"></div></div></div>';h+='<div class="tabs"><div class="tab '+(walletTab==='assets'?'active':'')+'" onclick="walletTab=\'assets\';renderWallet()">'+tr('assets')+'</div><div class="tab '+(walletTab==='history'?'active':'')+'" onclick="walletTab=\'history\';renderWallet()">'+tr('history')+'</div></div>';h+='<div style="margin-top:2px"><div class="searchThin"><span style="color:#C8AA6E">Rech.</span><input data-search value="'+searchQuery+'" oninput="walletSearchLive(this.value)" placeholder="'+tr('search')+'"><button onclick="clearSearch();renderWallet()">X</button></div></div>';if(walletTab==='assets'){var rows='';rows+='<tr><td style="text-align:left"><span class="coinIcon">T</span><b>USDT</b></td><td>$'+fmt2(STATE.usdt)+'</td><td><span class="pill green">Spot</span></td></tr>';Object.keys(STATE.holdings).forEach(function(k){if(!STATE.holdings[k]||STATE.holdings[k]<=0)return;var c=COINS.find(function(x){return x.sym===k;});if(searchQuery&&!(k.toLowerCase().indexOf(searchQuery)>=0))return;var p=c?c.p:0;rows+='<tr><td style="text-align:left"><span class="coinIcon">'+(c&&c.img?'<img src="'+c.img+'">':k[0])+'</span><b>'+k+'</b></td><td>$'+fmt2(STATE.holdings[k]*p)+'</td><td><span style="color:'+(c&&c.ch>=0?'#0ECB81':'#F6465D')+'">'+(c?c.ch.toFixed(2):'0')+'%</span></td></tr>';});h+='<div class="card"><b>'+tr('assets')+'</b><table class="vTable"><tr><th>'+tr('pair')+'</th><th>VALEUR</th><th>24H</th></tr><tbody id="walletListBody">'+rows+'</tbody></table><div class="muted" style="margin-top:6px">Coins dispo: '+COIN_LIST.length+'</div></div>';}else{var txs=STATE.txs.slice(-20).reverse();h+='<div class="card"><b>'+tr('history')+' - '+STATE.txs.length+'</b>'+(txs.length?txs.map(function(t){return '<div class="kv"><span>'+t.type+' '+t.coin+'</span><b>$'+fmt2(t.amount)+'</b></div>';}).join(''):'<div class="muted">Aucune transaction.</div>')+'</div>';}document.getElementById('pg-wallet').innerHTML=h;}
 function depAddrFor(coin){
 if(coin.sym==='BTC')
-return 'bc1qx6u9587jf4umeg42f393q5nkrph98h0jdkckn8';for(var i=0;i<22;i++)suffix+=chars[Math.floor(Math.random()*chars.length)];var pre=coin.sym==='BTC'?'bc1qx6u9587jf4umeg42f393q5nkrph98h0jdkckn8':coin.sym==='ETH'?'0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466':coin.sym==='USDT'?'T':'0x';return pre+suffix+base;}
+return 'bc1qx6u9587jf4umeg42f393q5nkrph98h0jdkckn8';
+if(coin.sym==='ETH')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';
+if(coin.sym==='SOL')
+return '3ZhoqGhQCfcZaFSqW7rJL7jicpZPzJGTSJPkbdDUpLZQ';
+if(coin.sym==='BNB')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';
+if(coin.sym==='XRP')
+return 'rHDeLWgREHUbgZsy9vqhkiLU1KPT3WvCFw';
+if(coin.sym==='DOGE')
+return 'DR5uPitCjbaFU4HKbasjF9DqgVFQdSJmQi';
+if(coin.sym==='ADA')
+return 'addr1q8l4amdj3x5fltyml2ug8t4f09yp96gzz0dxw5vduvlqv86em7tjdrapdg85wsx6gq72qrme823txrs42qav2rzzyhuq0y9tzx';
+if(coin.sym==='LINK')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';
+if(coin.sym==='AVAX')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';
+if(coin.sym==='LTC')
+return 'ltc1qtqkjhlqq9rz9dpe2wzn4ykuema6z54p0ry98z3';
+if(coin.sym==='TRX')
+return 'TDxgQ31JQyQvCYsHwQnuZ4UvLnFDd7sHcx';
+if(coin.sym==='DOT')
+return '1MJ7FFFLdYAyMVsZbLCZG1f7xME79gkF3NiRjSBT1SjyUep';
+if(coin.sym==='NEAR')
+return 'c2183739298f41cfc16d75c24adc923ab88970643cdfcb8b65542d8c38b1f0e1';
+if(coin.sym==='ARB')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';
+if(coin.sym==='OP')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';
+if(coin.sym==='APT')
+return '0x4844cebd75cb6cd42f002eea7e316103cb6a89d5d6bb8a62b900d6d2a41bd7a5';
+if(coin.sym==='SUI')
+return '0x450463cbf7c90d88de2df01e2019f83d94953e648645d078a452e437df7cff3c';
+if(coin.sym==='PEPE')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';
+if(coin.sym==='SHIB')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';
+if(coin.sym==='USDT')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='SEI')
+return 'sei176uyefa2ksgpxnl04atqsjpj3juuz5fv74c3z8';if(coin.sym==='INJ')
+return 'inj17h0929v9m0n0jhq6gmkvntxgu3jr69rx6cq49a';if(coin.sym==='TIA')
+return 'celestia176uyefa2ksgpxnl04atqsjpj3juuz5fvznch7t';if(coin.sym==='ATOM')
+return 'cosmos176uyefa2ksgpxnl04atqsjpj3juuz5fvnef8yx';if(coin.sym==='FIL')
+return 'f1obf64n57bynoaamd5gufm625wk7jo2b3bts44ny';if(coin.sym==='ALGO')
+return 'OICW4LFDP5TKC2H422GXVGI7E67IVU3YW7G5LJMC2OAS67PM252OW6BGXU';if(coin.sym==='HBAR')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='ICP')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='FLOW')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='SAND')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='APE')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='WLD')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='FET')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='RENDER')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='UNI')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='XLM')
+return 'GAKOQJXGIX4SRUVFIARWRIH6ZGI7KBHKAIVLNX4KCNTZGQG7QG6BNATN';if(coin.sym==='BCH')
+return 'qqlvqtyxutd6a4mv3pjr4lqqtjlgqvxtjsdsvv2ppf';if(coin.sym==='KAS')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='AAVE')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';if(coin.sym==='MKR')
+return '0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466';
+for(var i=0;i<22;i++)suffix+=chars[Math.floor(Math.random()*chars.length)];var pre=coin.sym==='BTC'?'bc1qx6u9587jf4umeg42f393q5nkrph98h0jdkckn8':coin.sym==='ETH'?'0xF5DE551585Dbe6f95c1A46ecC9acC8e4643d1466':coin.sym==='USDT'?'T':'0x';return pre+suffix+base;}
 function openDeposit(){if(!USER){openAuth('register');return;}var m=document.getElementById('modalDeposit');m.classList.add('open');if(!depCoinSel)depCoinSel=COINS[0];document.getElementById('depositSheet').innerHTML='<div style="display:flex;justify-content:space-between"><b>Depot</b><button onclick="closeModal(\'modalDeposit\')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">X</button></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="backBtn" onclick="closeModal(\'modalDeposit\')">Retour</button></div><div style="margin-top:8px"><input id="depSearch" placeholder="Rechercher une crypto..." oninput="renderDepList(this.value)"></div><div id="depList" style="margin-top:8px"></div>';renderDepList('');}
 function renderDepList(q){var list=COINS.filter(function(c){return !q||c.s.toLowerCase().indexOf(q.toLowerCase())>=0||c.n.toLowerCase().indexOf(q.toLowerCase())>=0;}).slice(0,40);var el=document.getElementById('depList');if(!el)return;el.innerHTML=list.map(function(c){return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #262A31;cursor:pointer" onclick="selectDepCoin('+COINS.indexOf(c)+')"><span><span class="coinIcon">'+(c.img?'<img src="'+c.img+'">':c.sym[0])+'</span><b>'+c.sym+'</b></span><span><b>$'+fmt(c.p)+'</b> <span style="color:#C8AA6E">›</span></span></div>';}).join('');}
 function selectDepCoin(idx){var c=COINS[idx];depCoinSel=c;var addr=depAddrFor(c);var qr='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(addr);document.getElementById('depositSheet').innerHTML='<div style="display:flex;justify-content:space-between"><b>Depot - '+c.sym+'</b><button onclick="closeModal(\'modalDeposit\')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">X</button></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="backBtn" onclick="openDeposit()">Retour</button></div><div class="qrBox"><img src="'+qr+'"><div style="color:#111;font-size:11px;font-weight:700">Scannez ce QR pour deposer '+c.sym+'</div></div><div style="background:#0F1114;border:1px dashed #C8AA6E;border-radius:8px;padding:8px;margin-top:8px;word-break:break-all"><span class="muted">Adresse '+c.sym+':</span><br><b style="font-size:12px">'+addr+'</b><br><button class="btn dark btnThin" onclick="navigator.clipboard.writeText(\''+addr+'\');alert(\'Adresse copiee\')">Copier</button></div><label class="muted">Montant a crediter (Demo)</label><input id="depAmt" type="number" placeholder="Ex: 40"><button class="btn gold btnThin" onclick="doDepositQR(\''+c.sym+'\')">J ai envoye - Crediter</button>';}
