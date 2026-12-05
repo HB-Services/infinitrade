@@ -711,4 +711,29 @@ var t=(e.target.textContent||'').trim();
 if(t==='Retrait'){e.preventDefault();e.stopPropagation();openWithdrawModal();}
 },true);
 
+</script><script>
+// PATCH: حذف رمز القلب من زر الإعجاب - يبقي الكتابة فقط
+function removeHearts(){
+  document.querySelectorAll('button, span, div').forEach(function(el){
+    // نعالج فقط العناصر التي فيها J'aime / Like / أعجبني
+    var t = el.textContent || '';
+    if( (t.indexOf("J'aime")>-1 || t.indexOf("J aime")>-1 || t.indexOf("Like")>-1 || t.indexOf("aime")>-1) && el.children.length===0 ){
+      // إذا كان العنصر لا يحتوي على عناصر داخلية، نحذف القلب منه
+      if(t.indexOf('♡')>-1 || t.indexOf('♥')>-1 || t.indexOf('❤')>-1 || t.indexOf('❤️')>-1){
+        el.textContent = t.replace(/♡|♥|❤️|❤|💖|💙|💗/g,'').replace(/\s+/g,' ').trim();
+      }
+    }
+  });
+  // تنظيف خاص لأزرار الإعجاب
+  document.querySelectorAll('button').forEach(function(b){
+    var txt = b.innerHTML || '';
+    if(txt.indexOf('J')>-1 && txt.indexOf('aime')>-1){
+      b.innerHTML = txt.replace(/♡|♥|❤️|❤/g,'').replace(/\s+/g,' ').trim();
+    }
+  });
+}
+// شغله الآن + عند كل تحديث للمنشورات
+removeHearts();
+var obs = new MutationObserver(function(){ removeHearts(); });
+obs.observe(document.body, {childList:true, subtree:true, characterData:true});
 </script></body></html>
